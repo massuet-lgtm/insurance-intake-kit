@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lead intake demo</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1c2430;
+        --muted: #3e4854;
+        --paper: #f3efe6;
+        --card: #fffdf9;
+        --line: #e4dccb;
+        --accent: #0f6e56;
+        --accent-ink: #ffffff;
+        --danger: #8d2b2b;
+        --focus: #1d4e89;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+      }
+
+      header,
+      main,
+      footer {
+        width: min(42rem, calc(100% - 2rem));
+        margin-inline: auto;
+      }
+
+      header {
+        padding: 1.75rem 0 0.5rem;
+      }
+
+      .brand {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, "Iowan Old Style", serif;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      h1 {
+        margin: 0.2rem 0 0.4rem;
+        font-size: 2rem;
+      }
+
+      .lede,
+      .help,
+      footer p {
+        color: var(--muted);
+        margin-top: 0;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin: 1rem 0 0;
+      }
+
+      .toolbar span {
+        font-size: 0.92rem;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 0.45rem 0.9rem;
+        background: var(--card);
+        cursor: pointer;
+      }
+
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--card);
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      form,
+      #result,
+      #missing {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.1rem 1.15rem 1.25rem;
+        margin: 1rem 0;
+      }
+
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem 1rem;
+      }
+
+      .field {
+        margin-bottom: 0.85rem;
+      }
+
+      label,
+      legend {
+        display: block;
+        font-size: 0.95rem;
+        margin-bottom: 0.3rem;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #cfc5b4;
+        border-radius: 8px;
+        background: #fff;
+        padding: 0.5rem 0.6rem;
+      }
+
+      textarea {
+        min-height: 5.5rem;
+        resize: vertical;
+      }
+
+      fieldset {
+        border: 0;
+        margin: 0 0 0.85rem;
+        padding: 0;
+      }
+
+      .choices {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .choices label {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin: 0;
+      }
+
+      .check {
+        display: flex;
+        gap: 0.6rem;
+        align-items: flex-start;
+      }
+
+      .check input {
+        margin-top: 0.25rem;
+      }
+
+      .hint,
+      .field-error {
+        margin: 0.3rem 0 0;
+        font-size: 0.88rem;
+      }
+
+      .hint {
+        color: var(--muted);
+      }
+
+      .field-error {
+        color: var(--danger);
+      }
+
+      .field.has-error input,
+      .field.has-error select,
+      .field.has-error textarea {
+        border-color: var(--danger);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 0.4rem;
+      }
+
+      .primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .secondary {
+        border-color: var(--line);
+        background: transparent;
+      }
+
+      #checklist-section {
+        border-top: 1px solid var(--line);
+        margin-top: 0.4rem;
+        padding-top: 0.8rem;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #f7f3ea;
+        border-radius: 8px;
+        padding: 0.75rem;
+        margin: 0.3rem 0 0.9rem;
+      }
+
+      #error-list {
+        margin: 0.4rem 0 0.8rem;
+        padding-left: 1.2rem;
+        color: var(--danger);
+      }
+
+      #error-list:empty {
+        display: none;
+      }
+
+      footer {
+        padding-bottom: 2rem;
+      }
+
+      @media (max-width: 640px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          font-size: 1.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="brand">insurance-intake-kit</p>
+      <h1 id="title">Lead intake</h1>
+      <p class="lede" id="subtitle">
+        A sample form for a small agency. Nothing you type is sent anywhere.
+      </p>
+      <div class="toolbar" role="group" aria-labelledby="lang-label">
+        <span id="lang-label">Form language</span>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" id="lang-es" data-lang="es" aria-pressed="false">Español</button>
+      </div>
+    </header>
+
+    <main>
+      <p id="missing">
+        This demo needs a local build. From the repository root run npm install and npm run build,
+        then reload. Este ejemplo necesita una compilación local. En la raíz del repositorio
+        ejecute npm install y npm run build, y vuelva a cargar la página.
+      </p>
+
+      <form id="lead-form" hidden novalidate>
+        <div id="fields"></div>
+        <section id="checklist-section">
+          <h2 id="checklist-title">Quoting checklist</h2>
+          <p class="help" id="checklist-help"></p>
+          <p class="help" id="checklist-empty"></p>
+          <div id="checklist"></div>
+        </section>
+        <div class="actions">
+          <button type="button" class="secondary" id="fill-sample">Fill with sample data</button>
+          <button type="submit" class="primary" id="review">Review lead</button>
+        </div>
+      </form>
+
+      <section id="result" hidden aria-live="polite">
+        <h2 id="result-title">Result</h2>
+        <p id="result-summary"></p>
+        <ul id="error-list"></ul>
+        <div id="result-details" hidden>
+          <h3 id="dedupe-title">Dedupe key</h3>
+          <p id="dedupe-key"></p>
+          <h3 id="normalized-title">Normalized lead</h3>
+          <pre id="normalized"></pre>
+          <h3 id="answers-title">Checklist answers</h3>
+          <pre id="answers"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p id="disclaimer"></p>
+    </footer>
+
+    <script src="../dist/browser.global.js"></script>
+    <script>
+      (function () {
+        var kit = window.InsuranceIntakeKit;
+        var missing = document.getElementById("missing");
+        var form = document.getElementById("lead-form");
+        if (!kit || !missing || !form) return;
+
+        missing.hidden = true;
+        form.hidden = false;
+
+        var chrome = {
+          en: {
+            title: "Lead intake",
+            subtitle: "A sample form for a small agency. Nothing you type is sent anywhere.",
+            langLabel: "Form language",
+            checklist: "Quoting checklist",
+            checklistHelp:
+              "Questions to answer before a quote. This list is a starting point, not a carrier application.",
+            checklistEmpty: "Choose a line of business to see the questions.",
+            fill: "Fill with sample data",
+            review: "Review lead",
+            result: "Result",
+            ready: "Lead looks ready to save.",
+            checklistGaps:
+              "The lead is valid. The quoting checklist still has blank required answers.",
+            problems: "Fix the highlighted fields.",
+            dedupe: "Dedupe key",
+            normalized: "Normalized lead",
+            answers: "Checklist answers",
+            choose: "Choose",
+            disclaimer:
+              "Sample only. The consent line is a starting point for a TCPA record. It is not a compliance guarantee. Checklists are common quoting questions, not a carrier form.",
+            pageTitle: "Lead intake demo",
+          },
+          es: {
+            title: "Recepción de prospectos",
+            subtitle:
+              "Formulario de ejemplo para una agencia pequeña. Lo que escriba no se envía a ningún lado.",
+            langLabel: "Idioma del formulario",
+            checklist: "Lista para cotizar",
+            checklistHelp:
+              "Preguntas para responder antes de una cotización. Esta lista es un punto de partida, no la solicitud de una aseguradora.",
+            checklistEmpty: "Elija un tipo de seguro para ver las preguntas.",
+            fill: "Llenar con datos de ejemplo",
+            review: "Revisar prospecto",
+            result: "Resultado",
+            ready: "El prospecto está listo para guardar.",
+            checklistGaps:
+              "El prospecto es válido. A la lista para cotizar le faltan respuestas obligatorias.",
+            problems: "Corrija los campos marcados.",
+            dedupe: "Clave de duplicados",
+            normalized: "Prospecto normalizado",
+            answers: "Respuestas de la lista",
+            choose: "Elija",
+            disclaimer:
+              "Solo es un ejemplo. La frase de consentimiento es un punto de partida para el registro de TCPA. No es una garantía de cumplimiento. Las listas son preguntas comunes para cotizar, no el formulario de una aseguradora.",
+            pageTitle: "Ejemplo de recepción de prospectos",
+          },
+        };
+
+        var samples = {
+          auto: {
+            garagingZip: "33101",
+            vehicleCount: "1",
+            driverCount: "2",
+            incidents: "no",
+            currentlyInsured: "yes",
+            currentExpiration: "2027-03-01",
+            ownership: "own",
+            vehicleUse: "commute",
+            desiredEffectiveDate: "2027-01-15",
+          },
+          home: {
+            propertyZip: "33101",
+            yearBuilt: "1986",
+            construction: "frame",
+            occupancy: "owner",
+            roofYear: "2018",
+            claims: "no",
+            currentlyInsured: "yes",
+            desiredEffectiveDate: "2027-01-15",
+          },
+          flood: {
+            propertyZip: "33101",
+            priorFlood: "no",
+            occupancy: "primary",
+            foundation: "slab",
+            yearBuilt: "1986",
+            stories: "1",
+            elevationCertificate: "no",
+            coverageWanted: "both",
+            desiredEffectiveDate: "2027-01-15",
+          },
+          health: {
+            coverageZip: "33101",
+            householdSize: "3",
+            ages: "42, 40, 11",
+            tobacco: "no",
+            currentlyCovered: "yes",
+            enrollmentWindow: "open",
+            subsidyInterest: "no",
+            desiredEffectiveDate: "2027-02-01",
+          },
+        };
+
+        var lang = "en";
+        var preferenceTouched = false;
+        var fieldsHost = document.getElementById("fields");
+        var checklistHost = document.getElementById("checklist");
+        var result = document.getElementById("result");
+        var errorList = document.getElementById("error-list");
+
+        function labels() {
+          return kit.messages[lang].labels;
+        }
+
+        function text(id, value) {
+          var node = document.getElementById(id);
+          if (node) node.textContent = value;
+        }
+
+        function makeField(path, control) {
+          var wrap = document.createElement("div");
+          wrap.className = "field";
+          wrap.dataset.field = path;
+          var label = document.createElement("label");
+          label.htmlFor = control.id;
+          var error = document.createElement("p");
+          error.className = "field-error";
+          error.hidden = true;
+          control.setAttribute("aria-describedby", control.id + "-error");
+          error.id = control.id + "-error";
+          wrap.append(label, control, error);
+          return wrap;
+        }
+
+        function makeInput(id, type, name, autocomplete) {
+          var input = document.createElement("input");
+          input.id = id;
+          input.type = type;
+          input.name = name;
+          if (autocomplete) input.autocomplete = autocomplete;
+          return input;
+        }
+
+        function makeSelect(id, name) {
+          var select = document.createElement("select");
+          select.id = id;
+          select.name = name;
+          return select;
+        }
+
+        var firstName = makeInput("first-name", "text", "firstName", "given-name");
+        var lastName = makeInput("last-name", "text", "lastName", "family-name");
+        var email = makeInput("email", "email", "email", "email");
+        var phone = makeInput("phone", "tel", "phone", "tel");
+        var zip = makeInput("zip", "text", "zip", "postal-code");
+        zip.inputMode = "numeric";
+        zip.autocomplete = "postal-code";
+        var lineOfBusiness = makeSelect("line-of-business", "lineOfBusiness");
+        var language = makeSelect("language", "language");
+        var source = makeSelect("source", "source");
+        var notes = document.createElement("textarea");
+        notes.id = "notes";
+        notes.name = "notes";
+        var tcpa = document.createElement("input");
+        tcpa.type = "checkbox";
+        tcpa.id = "tcpa";
+        tcpa.name = "tcpa";
+
+        var pair = document.createElement("div");
+        pair.className = "pair";
+        pair.append(
+          makeField("contact.firstName", firstName),
+          makeField("contact.lastName", lastName),
+        );
+        fieldsHost.append(
+          pair,
+          makeField("contact.email", email),
+          makeField("contact.phone", phone),
+          makeField("contact.zip", zip),
+          makeField("lineOfBusiness", lineOfBusiness),
+          makeField("language", language),
+          makeField("source", source),
+          makeField("notes", notes),
+        );
+
+        var consentWrap = document.createElement("div");
+        consentWrap.className = "field";
+        consentWrap.dataset.field = "consent.tcpa";
+        var consentLabel = document.createElement("label");
+        consentLabel.className = "check";
+        consentLabel.htmlFor = "tcpa";
+        var consentText = document.createElement("span");
+        consentLabel.append(tcpa, consentText);
+        var consentError = document.createElement("p");
+        consentError.className = "field-error";
+        consentError.id = "tcpa-error";
+        consentError.hidden = true;
+        tcpa.setAttribute("aria-describedby", "tcpa-error");
+        consentWrap.append(consentLabel, consentError);
+        fieldsHost.append(consentWrap);
+
+        function fillSelect(select, values, labelFor) {
+          var current = select.value;
+          select.replaceChildren();
+          var placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = chrome[lang].choose;
+          select.append(placeholder);
+          values.forEach(function (value) {
+            var option = document.createElement("option");
+            option.value = value;
+            option.textContent = labelFor(value);
+            select.append(option);
+          });
+          var allowed = values.indexOf(current) !== -1;
+          select.value = allowed ? current : "";
+        }
+
+        function setControlValue(item, value) {
+          var nodes = checklistHost.querySelectorAll('[data-checklist-id="' + item.id + '"]');
+          nodes.forEach(function (node) {
+            if (node.type === "radio") node.checked = node.value === value;
+            else node.value = value;
+          });
+        }
+
+        function renderItem(item, value) {
+          var wrap = document.createElement("fieldset");
+          wrap.className = "field";
+          wrap.dataset.field = "checklist." + item.id;
+          var legend = document.createElement("legend");
+          legend.textContent = item.prompt[lang];
+          wrap.append(legend);
+
+          if (item.input === "yes-no") {
+            var choices = document.createElement("div");
+            choices.className = "choices";
+            ["yes", "no"].forEach(function (answer) {
+              var id = item.id + "-" + answer;
+              var choice = document.createElement("label");
+              var radio = document.createElement("input");
+              radio.type = "radio";
+              radio.name = "check-" + item.id;
+              radio.id = id;
+              radio.value = answer;
+              radio.dataset.checklistId = item.id;
+              radio.checked = value === answer;
+              var caption = document.createElement("span");
+              caption.textContent = answer === "yes" ? labels().yes : labels().no;
+              caption.dataset.yesNo = answer;
+              choice.append(radio, caption);
+              choices.append(choice);
+            });
+            wrap.append(choices);
+          } else if (item.input === "select") {
+            var select = document.createElement("select");
+            select.name = "check-" + item.id;
+            select.dataset.checklistId = item.id;
+            var placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = chrome[lang].choose;
+            select.append(placeholder);
+            item.options.forEach(function (option) {
+              var node = document.createElement("option");
+              node.value = option.value;
+              node.textContent = option.label[lang];
+              select.append(node);
+            });
+            select.value = value || "";
+            wrap.append(select);
+          } else {
+            var input = document.createElement("input");
+            input.name = "check-" + item.id;
+            input.dataset.checklistId = item.id;
+            input.type = item.input === "number" ? "number" : item.input === "date" ? "date" : "text";
+            if (item.input === "number") input.min = "0";
+            input.value = value || "";
+            wrap.append(input);
+          }
+
+          if (item.hint) {
+            var hint = document.createElement("p");
+            hint.className = "hint";
+            hint.textContent = item.hint[lang];
+            wrap.append(hint);
+          }
+
+          var error = document.createElement("p");
+          error.className = "field-error";
+          error.hidden = true;
+          wrap.append(error);
+          return wrap;
+        }
+
+        function readChecklist() {
+          var answers = {};
+          checklistHost.querySelectorAll("[data-checklist-id]").forEach(function (node) {
+            var id = node.dataset.checklistId;
+            if (!id) return;
+            if (node.type === "radio") {
+              if (node.checked) answers[id] = node.value;
+            } else if (String(node.value).trim()) {
+              answers[id] = String(node.value).trim();
+            }
+          });
+          return answers;
+        }
+
+        function renderChecklist(line, previous) {
+          var hasLine = kit.LINES_OF_BUSINESS.indexOf(line) !== -1;
+          document.getElementById("checklist-empty").hidden = hasLine;
+          checklistHost.hidden = !hasLine;
+          checklistHost.replaceChildren();
+          if (!hasLine) return;
+          kit.getChecklist(line).forEach(function (item) {
+            checklistHost.append(renderItem(item, previous[item.id] || ""));
+          });
+        }
+
+        function refreshCopy() {
+          var copy = chrome[lang];
+          var fieldLabels = labels();
+          document.documentElement.lang = lang;
+          document.title = copy.pageTitle;
+          text("title", copy.title);
+          text("subtitle", copy.subtitle);
+          text("lang-label", copy.langLabel);
+          text("checklist-title", copy.checklist);
+          text("checklist-help", copy.checklistHelp);
+          text("checklist-empty", copy.checklistEmpty);
+          text("fill-sample", copy.fill);
+          text("review", copy.review);
+          text("result-title", copy.result);
+          text("dedupe-title", copy.dedupe);
+          text("normalized-title", copy.normalized);
+          text("answers-title", copy.answers);
+          text("disclaimer", copy.disclaimer);
+          document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
+
+          var labelFor = {
+            "contact.firstName": fieldLabels.firstName,
+            "contact.lastName": fieldLabels.lastName,
+            "contact.email": fieldLabels.email,
+            "contact.phone": fieldLabels.phone,
+            "contact.zip": fieldLabels.zip,
+            lineOfBusiness: fieldLabels.lineOfBusiness,
+            language: fieldLabels.language,
+            source: fieldLabels.source,
+            notes: fieldLabels.notes,
+          };
+          Object.keys(labelFor).forEach(function (path) {
+            var field = form.querySelector('[data-field="' + path + '"]');
+            var label = field && field.querySelector("label");
+            if (label) label.textContent = labelFor[path];
+          });
+          consentText.textContent = fieldLabels.tcpa;
+
+          fillSelect(lineOfBusiness, kit.LINES_OF_BUSINESS.slice(), function (value) {
+            return fieldLabels.lob[value];
+          });
+          fillSelect(source, kit.LEAD_SOURCES.slice(), function (value) {
+            return fieldLabels.sources[value];
+          });
+          fillSelect(language, kit.LANGUAGES.slice(), function (value) {
+            return fieldLabels.languages[value];
+          });
+          if (!preferenceTouched) language.value = lang;
+
+          checklistHost.querySelectorAll("[data-yes-no]").forEach(function (node) {
+            node.textContent = node.dataset.yesNo === "yes" ? fieldLabels.yes : fieldLabels.no;
+          });
+        }
+
+        function applyLanguage(next) {
+          var answers = readChecklist();
+          var line = lineOfBusiness.value;
+          var showing = !result.hidden;
+          lang = next;
+          refreshCopy();
+          renderChecklist(line, answers);
+          if (showing) review();
+        }
+
+        function clearFieldErrors() {
+          form.querySelectorAll(".field").forEach(function (field) {
+            field.classList.remove("has-error");
+            var error = field.querySelector(".field-error");
+            if (!error) return;
+            error.hidden = true;
+            error.textContent = "";
+          });
+          form.querySelectorAll("[aria-invalid]").forEach(function (control) {
+            control.removeAttribute("aria-invalid");
+          });
+        }
+
+        function showFieldError(path, message) {
+          var field = form.querySelector('[data-field="' + path + '"]');
+          if (!field) return;
+          field.classList.add("has-error");
+          var error = field.querySelector(".field-error");
+          if (error) {
+            error.hidden = false;
+            error.textContent = message;
+          }
+          var control = field.querySelector("input, select, textarea");
+          if (control) control.setAttribute("aria-invalid", "true");
+        }
+
+        function readLead() {
+          var lead = {
+            contact: {
+              firstName: firstName.value,
+              lastName: lastName.value,
+              email: email.value,
+              phone: phone.value,
+              zip: zip.value,
+            },
+            lineOfBusiness: lineOfBusiness.value,
+            consent: { tcpa: tcpa.checked === true },
+            language: language.value,
+            source: source.value,
+          };
+          if (notes.value.trim()) lead.notes = notes.value;
+          return lead;
+        }
+
+        function checklistGaps() {
+          var line = lineOfBusiness.value;
+          if (kit.LINES_OF_BUSINESS.indexOf(line) === -1) return [];
+          var answers = readChecklist();
+          return kit.getChecklist(line).filter(function (item) {
+            return item.required && !answers[item.id];
+          });
+        }
+
+        function review() {
+          clearFieldErrors();
+          var validation = kit.validateLead(readLead(), lang);
+          var gaps = checklistGaps();
+          var copy = chrome[lang];
+
+          errorList.replaceChildren();
+          var leadErrors = validation.ok ? [] : validation.errors;
+          leadErrors.forEach(function (error) {
+            showFieldError(error.path, error.message);
+            var field = form.querySelector('[data-field="' + error.path + '"]');
+            var label = field && field.querySelector("label, legend");
+            var name = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
+            var item = document.createElement("li");
+            item.textContent = name && name.length <= 80 ? name + " — " + error.message : error.message;
+            errorList.append(item);
+          });
+          gaps.forEach(function (item) {
+            var message = kit.messages[lang].errors.required;
+            showFieldError("checklist." + item.id, message);
+            var row = document.createElement("li");
+            row.textContent = item.prompt[lang] + " — " + message;
+            errorList.append(row);
+          });
+
+          var summary = document.getElementById("result-summary");
+          if (validation.ok && gaps.length === 0) summary.textContent = copy.ready;
+          else if (validation.ok) summary.textContent = copy.checklistGaps;
+          else summary.textContent = copy.problems;
+
+          document.getElementById("result-details").hidden = !validation.ok;
+          document.getElementById("dedupe-key").textContent = validation.ok ? validation.dedupeKey : "";
+          document.getElementById("normalized").textContent = validation.ok
+            ? JSON.stringify(validation.lead, null, 2)
+            : "";
+          document.getElementById("answers").textContent = JSON.stringify(readChecklist(), null, 2);
+          result.hidden = false;
+          result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          review();
+        });
+
+        document.getElementById("fill-sample").addEventListener("click", function () {
+          firstName.value = "María";
+          lastName.value = "de la Cruz";
+          email.value = "maria@example.com";
+          phone.value = "(305) 555-0134";
+          zip.value = "33101";
+          lineOfBusiness.value = "auto";
+          source.value = "referral";
+          language.value = lang;
+          preferenceTouched = true;
+          notes.value = "Asked for a bilingual quote.";
+          tcpa.checked = true;
+          renderChecklist("auto", samples.auto);
+          clearFieldErrors();
+        });
+
+        lineOfBusiness.addEventListener("change", function () {
+          renderChecklist(lineOfBusiness.value, {});
+        });
+
+        language.addEventListener("change", function () {
+          preferenceTouched = true;
+        });
+
+        document.getElementById("lang-en").addEventListener("click", function () {
+          applyLanguage("en");
+        });
+        document.getElementById("lang-es").addEventListener("click", function () {
+          applyLanguage("es");
+        });
+
+        refreshCopy();
+        renderChecklist("", {});
+      })();
+    </script>
+  </body>
+</html>
