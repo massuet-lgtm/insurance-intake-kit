@@ -32,3 +32,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Bundle smoke
+        run: npx vitest run test/bundle.test.ts

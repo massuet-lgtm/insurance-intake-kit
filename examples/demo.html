@@ -469,18 +469,24 @@
         }
 
         var firstName = makeInput("first-name", "text", "firstName", "given-name");
+        firstName.maxLength = 80;
         var lastName = makeInput("last-name", "text", "lastName", "family-name");
+        lastName.maxLength = 80;
         var email = makeInput("email", "email", "email", "email");
+        email.maxLength = 254;
         var phone = makeInput("phone", "tel", "phone", "tel");
+        phone.maxLength = 32;
         var zip = makeInput("zip", "text", "zip", "postal-code");
         zip.inputMode = "numeric";
         zip.autocomplete = "postal-code";
+        zip.maxLength = 16;
         var lineOfBusiness = makeSelect("line-of-business", "lineOfBusiness");
         var language = makeSelect("language", "language");
         var source = makeSelect("source", "source");
         var notes = document.createElement("textarea");
         notes.id = "notes";
         notes.name = "notes";
+        notes.maxLength = 2000;
         var tcpa = document.createElement("input");
         tcpa.type = "checkbox";
         tcpa.id = "tcpa";
@@ -729,6 +735,7 @@
         }
 
         function readLead() {
+          var consented = tcpa.checked === true;
           var lead = {
             contact: {
               firstName: firstName.value,
@@ -738,7 +745,13 @@
               zip: zip.value,
             },
             lineOfBusiness: lineOfBusiness.value,
-            consent: { tcpa: tcpa.checked === true },
+            consent: consented
+              ? {
+                  tcpa: true,
+                  recordedAt: new Date().toISOString(),
+                  text: labels().tcpa,
+                }
+              : { tcpa: false },
             language: language.value,
             source: source.value,
           };

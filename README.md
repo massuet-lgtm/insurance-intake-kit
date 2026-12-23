@@ -18,7 +18,7 @@ A lead has:
 
 - contact: first name, last name, email, US phone, ZIP
 - line of business: `auto`, `home`, `flood`, or `health`
-- consent: a TCPA flag that must be `true`
+- consent: a TCPA flag that must be `true`, plus optional `recordedAt` and `text`
 - language preference: `en` or `es`
 - source: website, phone, referral, walk-in, social, or other
 - optional notes
@@ -40,17 +40,25 @@ before anyone spends time on a quote.
 
 - The library stores and checks intake data. Quoting, binding, and carrier
   rules stay with the agency and the carrier.
-- `consent.tcpa` records that the person agreed to be contacted. It does not
-  decide whether a later call or text is legal. That depends on the words you
-  showed, the channel, and current law. The included consent sentence is sample
-  wording.
+- `consent.tcpa` records that the person agreed to be contacted. Optional
+  `consent.recordedAt` (ISO-8601) and `consent.text` store when consent was
+  given and the sentence that was shown. None of these fields decide whether a
+  later call or text is legal. That depends on the words you showed, the
+  channel, and current law. The included consent sentence is sample wording.
 - Checklists are common quoting questions. They are not a full application and
   they are not a carrier form.
 - Name casing is a simple title-case helper. Particles such as `de` and `la`
   stay lowercase inside a multi-word name, and `O'Brien` keeps the capital
   after the apostrophe. Names that start with Mc or Mac are not special-cased
-  (`mcdonald` becomes `Mcdonald`).
-- Phone normalization accepts US numbers only.
+  (`mcdonald` becomes `Mcdonald`). A name must contain a letter. Control
+  characters are rejected.
+- Phone normalization accepts NANP numbers (`+1`), including Puerto Rico and
+  other +1 territories. International numbers outside `+1` are rejected.
+- `leadSchema` expects a lead that is already normalized. Call `validateLead`
+  for raw form input.
+- The library does not escape HTML or CSV. If you render or export a lead,
+  escape the values in that layer. Names and notes can contain characters that
+  are unsafe in HTML or spreadsheet formulas.
 - The package name on npm will be `insurance-intake-kit`. It is not published
   yet.
 
@@ -96,7 +104,11 @@ const result = validateLead(
       zip: "331011234",
     },
     lineOfBusiness: "auto",
-    consent: { tcpa: true },
+    consent: {
+      tcpa: true,
+      recordedAt: "2026-12-23T21:00:00.000Z",
+      text: "Acepto que me contacten por teléfono o mensaje de texto sobre esta solicitud de cotización.",
+    },
     language: "es",
     source: "referral",
   },
@@ -196,7 +208,7 @@ Use **Fill with sample data** to try a fictional lead.
 
 | Script | What it does |
 | --- | --- |
-| `npm test` | Vitest: validation, normalization, dedupe, and English/Spanish key parity |
+| `npm test` | Vitest: validation, normalization, dedupe, English/Spanish key parity, and bundle smoke when `dist/` exists |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run build` | ESM, CommonJS, type declarations, and a browser bundle |
@@ -235,9 +247,9 @@ dueños hispanos, que necesita una entrada de prospectos clara sin pagar un
 software grande el primer día.
 
 No cotiza con aseguradoras y no reemplaza el criterio de la agencia. La
-casilla de TCPA guarda un sí. No decide si una llamada o un texto posterior
-cumple la ley. Las listas de preguntas son un comienzo, no la solicitud de una
-aseguradora.
+casilla de TCPA guarda un sí. También puede guardar la hora y el texto del
+consentimiento. No decide si una llamada o un texto posterior cumple la ley.
+Las listas de preguntas son un comienzo, no la solicitud de una aseguradora.
 
 La instalación, el ejemplo de código y cómo contribuir están arriba, en inglés.
 Las etiquetas y los errores viven en `src/i18n.ts`. El formulario de ejemplo

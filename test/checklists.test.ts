@@ -48,7 +48,10 @@ describe("checklists", () => {
     expect(html).toContain("validateLead");
     expect(html).toContain("getChecklist");
     expect(html).toContain("messages");
+    expect(html).toContain("textContent");
+    expect(html).not.toContain("innerHTML");
     expect(html).not.toContain("http://");
     expect(html).not.toContain("https://");
+    expect(html).not.toContain("eval(");
   });
 });
