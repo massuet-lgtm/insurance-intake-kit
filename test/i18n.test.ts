@@ -54,5 +54,13 @@ describe("messages", () => {
     expect(translate("es", "errors.phone")).toBe(messages.es.errors.phone);
     expect(translate("en", "labels.lob.flood")).toBe("Flood");
     expect(translate("en", "labels.missing")).toBe("labels.missing");
+    expect(translate("en", "__proto__")).toBe("__proto__");
+    expect(translate("en", "constructor")).toBe("constructor");
+  });
+
+  it("keeps English and Spanish error sentences distinct", () => {
+    for (const key of Object.keys(messages.en.errors) as Array<keyof typeof messages.en.errors>) {
+      expect(messages.en.errors[key]).not.toBe(messages.es.errors[key]);
+    }
   });
 });

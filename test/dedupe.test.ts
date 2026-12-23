@@ -44,5 +44,18 @@ describe("dedupeKey", () => {
     expect(
       dedupeKey({ phone: "3055550134", email: "maria@example.com", lineOfBusiness: "life" }),
     ).toBeNull();
+    expect(
+      dedupeKey({ phone: "3052110134", email: "maria@example.com", lineOfBusiness: "auto" }),
+    ).toBeNull();
+  });
+
+  it("normalizes Puerto Rico numbers into the same key shape", () => {
+    expect(
+      dedupeKey({
+        phone: "(787) 555-0134",
+        email: "Maria@Example.com",
+        lineOfBusiness: "home",
+      }),
+    ).toBe("+17875550134|maria@example.com|home");
   });
 });

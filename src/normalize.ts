@@ -33,6 +33,40 @@ const NAME_PARTICLES = new Set([
 const EMAIL_PATTERN =
   /^(?:[a-z0-9_'+-]+\.)*[a-z0-9_'+-]*[a-z0-9_+-]@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/;
 
+/** Spaces, dashes, dots, slashes, parentheses, and an optional leading +. */
+const PHONE_INPUT_PATTERN = /^\+?[\d\s().\-/]+$/;
+
+const UNICODE_DASHES = /[\u2010-\u2015\u2212]/g;
+
+function isNameControlOrFormat(code: number): boolean {
+  return (
+    code <= 0x1f ||
+    code === 0x7f ||
+    code === 0x200b ||
+    code === 0x200c ||
+    code === 0x200d ||
+    code === 0x2060 ||
+    code === 0xfeff
+  );
+}
+
+function stripNameControls(value: string): string {
+  let next = "";
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (!isNameControlOrFormat(code)) next += char;
+  }
+  return next;
+}
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function capitalize(lower: string): string {
   if (!lower) return "";
   return lower.charAt(0).toLocaleUpperCase(NAME_LOCALE) + lower.slice(1);
@@ -55,8 +89,14 @@ function formatNameWord(word: string, allowParticle: boolean): string {
   return titleCaseToken(lower);
 }
 
+function isN11(code: string): boolean {
+  return code.charAt(1) === "1" && code.charAt(2) === "1";
+}
+
 export function normalizePersonName(input: string): string {
-  const cleaned = input.trim().replace(/\s+/g, " ");
+  const cleaned = stripNameControls(input.normalize("NFC").replace(/[\u2018\u2019\u02BC]/g, "'"))
+    .trim()
+    .replace(/\s+/g, " ");
   if (!cleaned) return "";
   const words = cleaned.split(" ");
   const allowParticle = words.length > 1;
@@ -64,13 +104,15 @@ export function normalizePersonName(input: string): string {
 }
 
 /**
- * Accepts a US phone number written with spaces, dashes, dots, or parentheses.
- * Returns `+1` plus the 10-digit national number, or `null` when the value
- * is not a US number. Extensions and letters are rejected.
+ * Accepts a US phone number written with spaces, dashes, dots, slashes, or
+ * parentheses. Returns `+1` plus the 10-digit national number, or `null` when
+ * the value is not a NANP number. Extensions, letters, and N11 area or
+ * exchange codes are rejected. Puerto Rico and other +1 territories are accepted.
  */
 export function normalizeUsPhone(input: string): string | null {
   const trimmed = input.trim();
-  if (!trimmed || /[a-z]/i.test(trimmed)) return null;
+  if (!trimmed || trimmed.length > 32 || /[a-z]/i.test(trimmed)) return null;
+  if (!PHONE_INPUT_PATTERN.test(trimmed)) return null;
 
   const digits = trimmed.replace(/\D/g, "");
   let national = digits;
@@ -80,11 +122,12 @@ export function normalizeUsPhone(input: string): string | null {
   if (national.length !== 10) return null;
 
   const area = national.slice(0, 3);
-  const exchange = national.charAt(3);
+  const exchange = national.slice(3, 6);
   const areaFirst = area.charAt(0);
-  if (areaFirst < "2" || exchange < "2") return null;
-  // N11 codes (211, 311, 411, 511, 611, 711, 811, 911) are not geographic numbers.
-  if (area.endsWith("11")) return null;
+  const exchangeFirst = exchange.charAt(0);
+  if (areaFirst < "2" || exchangeFirst < "2") return null;
+  // N11 codes (211, 311, … 911) are reserved in area codes and exchanges.
+  if (isN11(area) || isN11(exchange)) return null;
 
   return `+1${national}`;
 }
@@ -93,13 +136,15 @@ export function normalizeUsPhone(input: string): string | null {
 export function normalizeEmail(input: string): string | null {
   const email = input.trim().toLowerCase();
   if (!email || email.length > 254 || email.includes("|")) return null;
+  if (hasControlChars(email)) return null;
   if (!EMAIL_PATTERN.test(email)) return null;
   return email;
 }
 
 /** `12345`, `12345-6789`, and `123456789` all become a canonical ZIP. */
 export function normalizeUsZip(input: string): string | null {
-  const compact = input.trim().replace(/\s+/g, "");
+  const compact = input.trim().replace(UNICODE_DASHES, "-").replace(/\s+/g, "");
+  if (!compact || compact.length > 16) return null;
   const match = /^(\d{5})(?:-?(\d{4}))?$/.exec(compact);
   if (!match) return null;
   const zip5 = match[1];
