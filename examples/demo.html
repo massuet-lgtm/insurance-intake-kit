@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <style>
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
         --ink: #1c2430;
         --muted: #3e4854;
         --paper: #f3efe6;
@@ -17,6 +17,96 @@
         --accent-ink: #ffffff;
         --danger: #8d2b2b;
         --focus: #1d4e89;
+        --field: #ffffff;
+        --field-line: #cfc5b4;
+        --code: #f7f3ea;
+        --glow-a: rgba(15, 110, 86, 0.16);
+        --glow-b: rgba(29, 78, 137, 0.1);
+
+        /* Glass button tokens. Tints stay translucent so the backdrop shows
+           through, but opaque enough that the label keeps its contrast on
+           every surface in the page. */
+        --glass: rgba(255, 255, 255, 0.58);
+        --glass-hover: rgba(255, 255, 255, 0.8);
+        --glass-clear: rgba(255, 255, 255, 0.3);
+        --glass-ink: #1c2430;
+        --glass-border: rgba(28, 36, 48, 0.2);
+        --glass-border-hover: rgba(28, 36, 48, 0.34);
+        --glass-sheen: rgba(255, 255, 255, 0.55);
+        --glass-highlight: rgba(255, 255, 255, 0.9);
+        --glass-lowlight: rgba(28, 36, 48, 0.06);
+        --glass-shadow-near: rgba(28, 36, 48, 0.1);
+        --glass-shadow-far: rgba(28, 36, 48, 0.28);
+        --glass-accent: rgba(11, 90, 70, 0.9);
+        --glass-accent-hover: rgba(9, 78, 61, 0.96);
+        --glass-accent-ink: #ffffff;
+        --glass-accent-border: rgba(255, 255, 255, 0.38);
+        --glass-accent-shadow: rgba(11, 90, 70, 0.5);
+        --glass-on: rgba(28, 36, 48, 0.88);
+        --glass-on-hover: rgba(28, 36, 48, 0.95);
+        --glass-on-ink: #ffffff;
+        --glass-on-border: rgba(255, 255, 255, 0.3);
+        --glass-tint-sheen: rgba(255, 255, 255, 0.14);
+        --glass-tint-highlight: rgba(255, 255, 255, 0.32);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #eef1f4;
+          --muted: #b9c2cc;
+          --paper: #10151b;
+          --card: #1a212a;
+          --line: #2e3844;
+          --danger: #f2a7a7;
+          --focus: #8fbdf2;
+          --field: #121820;
+          --field-line: #46525f;
+          --code: #121820;
+          --glow-a: rgba(31, 163, 127, 0.22);
+          --glow-b: rgba(74, 134, 204, 0.16);
+
+          --glass: rgba(255, 255, 255, 0.1);
+          --glass-hover: rgba(255, 255, 255, 0.17);
+          --glass-clear: rgba(255, 255, 255, 0.05);
+          --glass-ink: #f3f5f7;
+          --glass-border: rgba(255, 255, 255, 0.26);
+          --glass-border-hover: rgba(255, 255, 255, 0.42);
+          --glass-sheen: rgba(255, 255, 255, 0.1);
+          --glass-highlight: rgba(255, 255, 255, 0.3);
+          --glass-lowlight: rgba(0, 0, 0, 0.25);
+          --glass-shadow-near: rgba(0, 0, 0, 0.35);
+          --glass-shadow-far: rgba(0, 0, 0, 0.6);
+          --glass-accent: rgba(15, 110, 86, 0.88);
+          --glass-accent-hover: rgba(15, 110, 86, 0.97);
+          --glass-accent-border: rgba(160, 235, 212, 0.42);
+          --glass-accent-shadow: rgba(0, 0, 0, 0.6);
+          --glass-on: rgba(255, 255, 255, 0.9);
+          --glass-on-hover: rgba(255, 255, 255, 0.97);
+          --glass-on-ink: #141a22;
+          --glass-on-border: rgba(255, 255, 255, 0.7);
+        }
+      }
+
+      /* Without blur, or when the reader asks for less transparency, the
+         tints go solid so the label never depends on what sits behind. */
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        :root {
+          --glass: var(--card);
+          --glass-hover: var(--card);
+          --glass-clear: var(--card);
+          --glass-accent: #0b5a46;
+          --glass-accent-hover: #094e3d;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        :root {
+          --glass: var(--card);
+          --glass-hover: var(--card);
+          --glass-clear: var(--card);
+          --glass-accent: #0b5a46;
+          --glass-accent-hover: #094e3d;
+        }
       }
 
       * {
@@ -25,7 +115,11 @@
 
       body {
         margin: 0;
-        background: var(--paper);
+        min-height: 100vh;
+        background:
+          radial-gradient(38rem 24rem at 12% -4rem, var(--glow-a), transparent 70%),
+          radial-gradient(34rem 22rem at 96% 14rem, var(--glow-b), transparent 70%),
+          var(--paper);
         color: var(--ink);
         font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
       }
@@ -89,17 +183,81 @@
         color: inherit;
       }
 
+      /* Glass buttons: translucent tint, backdrop blur, 1px specular border,
+         inner highlight and a soft depth shadow. Variants only swap tokens. */
       button {
-        border: 1px solid transparent;
+        --btn-tint: var(--glass);
+        --btn-tint-hover: var(--glass-hover);
+        --btn-ink: var(--glass-ink);
+        --btn-border: var(--glass-border);
+        --btn-border-hover: var(--glass-border-hover);
+        --btn-sheen: var(--glass-sheen);
+        --btn-highlight: var(--glass-highlight);
+        --btn-shadow: var(--glass-shadow-far);
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        border: 1px solid var(--btn-border);
         border-radius: 999px;
-        padding: 0.45rem 0.9rem;
-        background: var(--card);
+        padding: 0.45rem 1.1rem;
+        background:
+          linear-gradient(180deg, var(--btn-sheen), transparent 58%),
+          var(--btn-tint);
+        background-clip: padding-box;
+        color: var(--btn-ink);
+        font-weight: 600;
+        text-align: center;
         cursor: pointer;
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        backdrop-filter: blur(14px) saturate(160%);
+        box-shadow:
+          inset 0 1px 0 var(--btn-highlight),
+          inset 0 -1px 0 var(--glass-lowlight),
+          0 1px 2px var(--glass-shadow-near),
+          0 10px 22px -12px var(--btn-shadow);
+        transition:
+          background-color 140ms ease,
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:hover {
+        --btn-tint: var(--btn-tint-hover);
+        --btn-border: var(--btn-border-hover);
+        transform: translateY(-1px);
+        box-shadow:
+          inset 0 1px 0 var(--btn-highlight),
+          inset 0 -1px 0 var(--glass-lowlight),
+          0 2px 4px var(--glass-shadow-near),
+          0 16px 28px -12px var(--btn-shadow);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow:
+          inset 0 2px 5px var(--glass-shadow-near),
+          inset 0 1px 0 var(--glass-lowlight),
+          0 1px 1px var(--glass-shadow-near);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
       }
 
       button[aria-pressed="true"] {
-        background: var(--ink);
-        color: var(--card);
+        --btn-tint: var(--glass-on);
+        --btn-tint-hover: var(--glass-on-hover);
+        --btn-ink: var(--glass-on-ink);
+        --btn-border: var(--glass-on-border);
+        --btn-border-hover: var(--glass-on-border);
+        --btn-sheen: var(--glass-tint-sheen);
+        --btn-highlight: var(--glass-tint-highlight);
       }
 
       button:focus-visible,
@@ -145,9 +303,9 @@
       select,
       textarea {
         width: 100%;
-        border: 1px solid #cfc5b4;
+        border: 1px solid var(--field-line);
         border-radius: 8px;
-        background: #fff;
+        background: var(--field);
         padding: 0.5rem 0.6rem;
       }
 
@@ -212,13 +370,19 @@
       }
 
       .primary {
-        background: var(--accent);
-        color: var(--accent-ink);
+        --btn-tint: var(--glass-accent);
+        --btn-tint-hover: var(--glass-accent-hover);
+        --btn-ink: var(--glass-accent-ink);
+        --btn-border: var(--glass-accent-border);
+        --btn-border-hover: var(--glass-accent-border);
+        --btn-sheen: var(--glass-tint-sheen);
+        --btn-highlight: var(--glass-tint-highlight);
+        --btn-shadow: var(--glass-accent-shadow);
       }
 
       .secondary {
-        border-color: var(--line);
-        background: transparent;
+        --btn-tint: var(--glass-clear);
+        --btn-sheen: transparent;
       }
 
       #checklist-section {
@@ -230,7 +394,7 @@
       pre {
         white-space: pre-wrap;
         word-break: break-word;
-        background: #f7f3ea;
+        background: var(--code);
         border-radius: 8px;
         padding: 0.75rem;
         margin: 0.3rem 0 0.9rem;
@@ -257,6 +421,47 @@
 
         h1 {
           font-size: 1.7rem;
+        }
+
+        .actions button {
+          flex: 1 1 12rem;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        button {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+
+        button:hover,
+        button:active {
+          transform: none;
+        }
+      }
+
+      @media (forced-colors: active) {
+        button {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          background: ButtonFace;
+          color: ButtonText;
+          border-color: ButtonText;
+          box-shadow: none;
+        }
+
+        button[aria-pressed="true"],
+        .primary {
+          background: Highlight;
+          color: HighlightText;
+          border-color: Highlight;
+          forced-color-adjust: none;
         }
       }
     </style>
