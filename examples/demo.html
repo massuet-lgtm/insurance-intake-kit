@@ -2,83 +2,322 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Lead intake demo</title>
     <link rel="icon" href="data:," />
     <style>
+      /* Liquid glass tokens. The brand palette is the kit's own: deep green
+         accent, navy focus blue, warm paper and ink. Light theme uses inverted
+         (white) glass with dark text; dark theme uses clear glass with light
+         text. */
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
         --ink: #1c2430;
         --muted: #3e4854;
         --paper: #f3efe6;
         --card: #fffdf9;
-        --line: #e4dccb;
+        --line: rgba(28, 36, 48, 0.14);
         --accent: #0f6e56;
         --accent-ink: #ffffff;
         --danger: #8d2b2b;
         --focus: #1d4e89;
+        --field: rgba(255, 255, 255, 0.72);
+        --field-line: rgba(28, 36, 48, 0.52);
+        --code: rgba(255, 255, 255, 0.5);
+
+        --lg-brand: #0f6e56;
+        --lg-brand-2: #1d4e89;
+        --lg-brand-rgb: 15, 110, 86;
+        --lg-brand-2-rgb: 29, 78, 137;
+
+        --lg-radius-card: 28px;
+        --lg-radius-tile: 22px;
+        --lg-radius-field: 14px;
+        --lg-radius-pill: 999px;
+        --lg-gap: 14px;
+
+        --lg-backdrop: blur(24px) saturate(160%);
+        --lg-backdrop-btn: blur(18px) saturate(160%);
+
+        --lg-bg-base: var(--paper);
+        --lg-bg-a: rgba(var(--lg-brand-rgb), 0.46);
+        --lg-bg-b: rgba(var(--lg-brand-2-rgb), 0.38);
+        --lg-bg-c: rgba(var(--lg-brand-rgb), 0.32);
+
+        --lg-fill: rgba(255, 255, 255, 0.44);
+        --lg-fill-strong: rgba(255, 255, 255, 0.66);
+        --lg-text-on-bg: var(--ink);
+        --lg-tint: rgba(var(--lg-brand-rgb), 0.05);
+        --lg-border: rgba(255, 255, 255, 0.78);
+        --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        --lg-shadow: 0 18px 40px rgba(28, 36, 48, 0.14), 0 2px 6px rgba(28, 36, 48, 0.08);
+        --lg-solid: #fffdf9;
+        --lg-text: var(--ink);
+        --lg-text-muted: var(--muted);
+        --lg-icon-fill: rgba(var(--lg-brand-rgb), 0.12);
+        --lg-icon-ink: #0b5a46;
+        --lg-dot-ring: rgba(28, 36, 48, 0.16);
+        --lg-ok: #1f8a4c;
+        --lg-warn: #b45f06;
+        --lg-bad: #8d2b2b;
+
+        /* Glass button tokens. Tints stay translucent so the backdrop shows
+           through, but opaque enough that the label keeps its contrast on
+           every surface in the page. */
+        --glass: rgba(255, 255, 255, 0.58);
+        --glass-hover: rgba(255, 255, 255, 0.8);
+        --glass-clear: rgba(255, 255, 255, 0.3);
+        --glass-ink: #1c2430;
+        --glass-border: rgba(28, 36, 48, 0.2);
+        --glass-border-hover: rgba(28, 36, 48, 0.34);
+        --glass-sheen: rgba(255, 255, 255, 0.55);
+        --glass-highlight: rgba(255, 255, 255, 0.9);
+        --glass-lowlight: rgba(28, 36, 48, 0.06);
+        --glass-shadow-near: rgba(28, 36, 48, 0.1);
+        --glass-shadow-far: rgba(28, 36, 48, 0.28);
+        --glass-accent: rgba(11, 90, 70, 0.9);
+        --glass-accent-hover: rgba(9, 78, 61, 0.96);
+        --glass-accent-ink: #ffffff;
+        --glass-accent-border: rgba(255, 255, 255, 0.38);
+        --glass-accent-shadow: rgba(11, 90, 70, 0.5);
+        --glass-on: rgba(28, 36, 48, 0.88);
+        --glass-on-hover: rgba(28, 36, 48, 0.95);
+        --glass-on-ink: #ffffff;
+        --glass-on-border: rgba(255, 255, 255, 0.3);
+        --glass-tint-sheen: rgba(255, 255, 255, 0.14);
+        --glass-tint-highlight: rgba(255, 255, 255, 0.32);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f4f7f8;
+          --muted: rgba(255, 255, 255, 0.8);
+          --line: rgba(255, 255, 255, 0.18);
+          --danger: #ffb4b4;
+          --focus: #ffffff;
+          --field: rgba(6, 14, 16, 0.42);
+          --field-line: rgba(255, 255, 255, 0.5);
+          --code: rgba(6, 14, 16, 0.4);
+
+          --lg-bg-base: #0a1517;
+          --lg-bg-a: rgba(var(--lg-brand-rgb), 0.62);
+          --lg-bg-b: rgba(var(--lg-brand-2-rgb), 0.5);
+          --lg-bg-c: rgba(var(--lg-brand-rgb), 0.38);
+
+          --lg-fill: rgba(255, 255, 255, 0.08);
+          --lg-fill-strong: rgba(255, 255, 255, 0.15);
+          --lg-text-on-bg: rgba(255, 255, 255, 0.86);
+          --lg-tint: rgba(var(--lg-brand-rgb), 0.16);
+          --lg-border: rgba(255, 255, 255, 0.26);
+          --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+          --lg-shadow: 0 18px 40px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.16);
+          --lg-solid: #16222a;
+          --lg-icon-fill: rgba(255, 255, 255, 0.14);
+          --lg-icon-ink: #ffffff;
+          --lg-dot-ring: rgba(255, 255, 255, 0.28);
+          --lg-ok: #34c759;
+          --lg-warn: #ff9f0a;
+          --lg-bad: #ff6b6b;
+
+          --glass: rgba(255, 255, 255, 0.1);
+          --glass-hover: rgba(255, 255, 255, 0.17);
+          --glass-clear: rgba(255, 255, 255, 0.05);
+          --glass-ink: #f3f5f7;
+          --glass-border: rgba(255, 255, 255, 0.26);
+          --glass-border-hover: rgba(255, 255, 255, 0.42);
+          --glass-sheen: rgba(255, 255, 255, 0.1);
+          --glass-highlight: rgba(255, 255, 255, 0.3);
+          --glass-lowlight: rgba(0, 0, 0, 0.25);
+          --glass-shadow-near: rgba(0, 0, 0, 0.35);
+          --glass-shadow-far: rgba(0, 0, 0, 0.6);
+          --glass-accent: rgba(15, 110, 86, 0.88);
+          --glass-accent-hover: rgba(15, 110, 86, 0.97);
+          --glass-accent-border: rgba(160, 235, 212, 0.42);
+          --glass-accent-shadow: rgba(0, 0, 0, 0.6);
+          --glass-on: rgba(255, 255, 255, 0.9);
+          --glass-on-hover: rgba(255, 255, 255, 0.97);
+          --glass-on-ink: #141a22;
+          --glass-on-border: rgba(255, 255, 255, 0.7);
+        }
+      }
+
+      /* Without blur, or when the reader asks for less transparency or more
+         contrast, every glass surface goes solid so text never depends on
+         what sits behind it. */
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        :root {
+          --lg-fill: var(--lg-solid);
+          --lg-fill-strong: var(--lg-solid);
+          --field: var(--lg-solid);
+          --code: var(--lg-solid);
+          --glass: var(--lg-solid);
+          --glass-hover: var(--lg-solid);
+          --glass-clear: var(--lg-solid);
+          --glass-accent: #0b5a46;
+          --glass-accent-hover: #094e3d;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        :root {
+          --lg-backdrop: none;
+          --lg-backdrop-btn: none;
+          --lg-fill: var(--lg-solid);
+          --lg-fill-strong: var(--lg-solid);
+          --lg-border: var(--field-line);
+          --field: var(--lg-solid);
+          --code: var(--lg-solid);
+          --glass: var(--lg-solid);
+          --glass-hover: var(--lg-solid);
+          --glass-clear: var(--lg-solid);
+          --glass-border: var(--field-line);
+          --glass-accent: #0b5a46;
+          --glass-accent-hover: #094e3d;
+        }
       }
 
       * {
         box-sizing: border-box;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        background: var(--lg-bg-base);
+        scroll-padding-top: 1rem;
+      }
+
       body {
         margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+        min-height: 100vh;
+        min-height: 100dvh;
+        color: var(--lg-text);
+        font:
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+
+      /* Page background: soft blurred gradient in the brand green and navy. */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -6%;
+        z-index: -1;
+        background:
+          radial-gradient(46rem 30rem at 6% 0%, var(--lg-bg-a), transparent 70%),
+          radial-gradient(42rem 30rem at 100% 24%, var(--lg-bg-b), transparent 70%),
+          radial-gradient(48rem 30rem at 38% 104%, var(--lg-bg-c), transparent 70%),
+          radial-gradient(36rem 26rem at 62% 46%, var(--lg-bg-c), transparent 72%),
+          var(--lg-bg-base);
+        filter: blur(18px) saturate(120%);
+        pointer-events: none;
       }
 
       header,
       main,
       footer {
-        width: min(42rem, calc(100% - 2rem));
+        width: min(66rem, calc(100% - 2rem));
         margin-inline: auto;
       }
 
+      /* Leave a clear lane on the right for the floating dock. */
+      @media (min-width: 901px) {
+        header,
+        main,
+        footer {
+          width: min(66rem, calc(100% - 12rem));
+        }
+      }
+
       header {
-        padding: 1.75rem 0 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+        padding: 2.25rem 0 0.75rem;
       }
 
       .brand {
         margin: 0;
-        color: var(--muted);
+        color: var(--lg-text-on-bg);
         font-size: 0.82rem;
-        letter-spacing: 0.04em;
+        font-weight: 600;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
       }
 
       h1,
       h2,
       h3 {
-        font-family: Georgia, "Iowan Old Style", serif;
-        font-weight: 600;
-        line-height: 1.2;
+        margin: 0;
+        line-height: 1.15;
       }
 
-      h1 {
-        margin: 0.2rem 0 0.4rem;
-        font-size: 2rem;
+      /* Large bold page title */
+      .lg-title {
+        margin: 0.3rem 0 0.5rem;
+        font-size: clamp(32px, 6vw, 44px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        color: var(--lg-text);
+      }
+
+      .lg-card-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .lg-card-sub {
+        margin: 0.15rem 0 0;
+        font-size: 14px;
+        color: var(--lg-text-muted);
       }
 
       .lede,
       .help,
       footer p {
-        color: var(--muted);
-        margin-top: 0;
+        color: var(--lg-text-muted);
+        margin: 0;
       }
 
+      /* Text that sits straight on the tinted background, not on a card. */
+      .lede,
+      footer p {
+        color: var(--lg-text-on-bg);
+      }
+
+      .lede {
+        max-width: 34rem;
+      }
+
+      /* Language switch: a glass pill holding two pill buttons. */
       .toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.4rem;
         align-items: center;
-        margin: 1rem 0 0;
+        padding: 0.4rem 0.4rem 0.4rem 1rem;
+        border: 1px solid var(--lg-border);
+        border-radius: var(--lg-radius-pill);
+        background: linear-gradient(160deg, var(--lg-fill-strong), var(--lg-fill)), var(--lg-tint);
+        box-shadow: var(--lg-shadow), var(--lg-highlight);
+        -webkit-backdrop-filter: var(--lg-backdrop);
+        backdrop-filter: var(--lg-backdrop);
       }
 
       .toolbar span {
-        font-size: 0.92rem;
+        margin-right: 0.3rem;
+        font-size: 0.9rem;
+        font-weight: 600;
       }
 
       button,
@@ -89,20 +328,215 @@
         color: inherit;
       }
 
-      button {
-        border: 1px solid transparent;
-        border-radius: 999px;
-        padding: 0.45rem 0.9rem;
-        background: var(--card);
+      /* Frosted card */
+      .lg-card {
+        position: relative;
+        border: 1px solid var(--lg-border);
+        border-radius: var(--lg-radius-card);
+        padding: 1.4rem;
+        background: linear-gradient(160deg, var(--lg-fill-strong), var(--lg-fill)), var(--lg-tint);
+        box-shadow: var(--lg-shadow), var(--lg-highlight);
+        -webkit-backdrop-filter: var(--lg-backdrop);
+        backdrop-filter: var(--lg-backdrop);
+        color: var(--lg-text);
+      }
+
+      .lg-tile {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--lg-radius-tile);
+        padding: 1rem 1.1rem;
+        background: var(--code);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 1.1rem;
+      }
+
+      .card-head > div {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .card-icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid var(--lg-border);
+        border-radius: 50%;
+        background: var(--lg-icon-fill);
+        box-shadow: var(--lg-highlight);
+        color: var(--lg-icon-ink);
+      }
+
+      svg.icon {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Status dot. Always paired with the text summary beside it. */
+      .lg-dot {
+        flex: none;
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--lg-text-muted);
+        box-shadow: 0 0 0 3px var(--lg-dot-ring);
+      }
+
+      [data-state="ok"] .lg-dot {
+        background: var(--lg-ok);
+      }
+
+      [data-state="gaps"] .lg-dot {
+        background: var(--lg-warn);
+      }
+
+      [data-state="errors"] .lg-dot {
+        background: var(--lg-bad);
+      }
+
+      /* Bento grid */
+      .lg-bento {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--lg-gap);
+        margin: 1rem 0;
+      }
+
+      .lg-bento > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+
+      .lg-bento > .lg-span-2 {
+        grid-column: span 2;
+      }
+
+      .lg-bento > .lg-row-2 {
+        grid-row: span 2;
+      }
+
+      /* Glass buttons: translucent tint, backdrop blur, 1px specular border,
+         inner highlight and a soft depth shadow. Variants only swap tokens.
+         .lg-btn-round is the same glass on a round icon link. */
+      button,
+      .lg-btn-round {
+        --btn-tint: var(--glass);
+        --btn-tint-hover: var(--glass-hover);
+        --btn-ink: var(--glass-ink);
+        --btn-border: var(--glass-border);
+        --btn-border-hover: var(--glass-border-hover);
+        --btn-sheen: var(--glass-sheen);
+        --btn-highlight: var(--glass-highlight);
+        --btn-shadow: var(--glass-shadow-far);
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        border: 1px solid var(--btn-border);
+        border-radius: var(--lg-radius-pill);
+        padding: 0.45rem 1.15rem;
+        background:
+          linear-gradient(180deg, var(--btn-sheen), transparent 58%),
+          var(--btn-tint);
+        background-clip: padding-box;
+        color: var(--btn-ink);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
         cursor: pointer;
+        -webkit-backdrop-filter: var(--lg-backdrop-btn);
+        backdrop-filter: var(--lg-backdrop-btn);
+        box-shadow:
+          inset 0 1px 0 var(--btn-highlight),
+          inset 0 -1px 0 var(--glass-lowlight),
+          0 1px 2px var(--glass-shadow-near),
+          0 10px 22px -12px var(--btn-shadow);
+        transition:
+          background-color 140ms ease,
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .lg-btn-round {
+        width: 48px;
+        height: 48px;
+        min-height: 0;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      button:hover,
+      .lg-btn-round:hover {
+        --btn-tint: var(--btn-tint-hover);
+        --btn-border: var(--btn-border-hover);
+        transform: translateY(-1px);
+        box-shadow:
+          inset 0 1px 0 var(--btn-highlight),
+          inset 0 -1px 0 var(--glass-lowlight),
+          0 2px 4px var(--glass-shadow-near),
+          0 16px 28px -12px var(--btn-shadow);
+      }
+
+      button:active,
+      .lg-btn-round:active {
+        transform: translateY(0) scale(0.97);
+        box-shadow:
+          inset 0 2px 5px var(--glass-shadow-near),
+          inset 0 1px 0 var(--glass-lowlight),
+          0 1px 1px var(--glass-shadow-near);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
       }
 
       button[aria-pressed="true"] {
-        background: var(--ink);
-        color: var(--card);
+        --btn-tint: var(--glass-on);
+        --btn-tint-hover: var(--glass-on-hover);
+        --btn-ink: var(--glass-on-ink);
+        --btn-border: var(--glass-on-border);
+        --btn-border-hover: var(--glass-on-border);
+        --btn-sheen: var(--glass-tint-sheen);
+        --btn-highlight: var(--glass-tint-highlight);
+      }
+
+      .primary,
+      .lg-dock [aria-current] {
+        --btn-tint: var(--glass-accent);
+        --btn-tint-hover: var(--glass-accent-hover);
+        --btn-ink: var(--glass-accent-ink);
+        --btn-border: var(--glass-accent-border);
+        --btn-border-hover: var(--glass-accent-border);
+        --btn-sheen: var(--glass-tint-sheen);
+        --btn-highlight: var(--glass-tint-highlight);
+        --btn-shadow: var(--glass-accent-shadow);
+      }
+
+      .secondary {
+        --btn-tint: var(--glass-clear);
+        --btn-sheen: transparent;
       }
 
       button:focus-visible,
+      a:focus-visible,
       input:focus-visible,
       select:focus-visible,
       textarea:focus-visible {
@@ -110,31 +544,87 @@
         outline-offset: 2px;
       }
 
-      form,
-      #result,
+      /* Floating vertical pill dock of round glass icon buttons. */
+      .lg-dock {
+        position: fixed;
+        right: max(20px, env(safe-area-inset-right));
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--lg-border);
+        border-radius: var(--lg-radius-pill);
+        background: linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill)), var(--lg-tint);
+        box-shadow: var(--lg-shadow), var(--lg-highlight);
+        -webkit-backdrop-filter: var(--lg-backdrop);
+        backdrop-filter: var(--lg-backdrop);
+      }
+
       #missing {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 1.1rem 1.15rem 1.25rem;
         margin: 1rem 0;
+      }
+
+      #result {
+        margin: 1rem 0;
+        scroll-margin-top: 1rem;
+      }
+
+      .lg-bento > section {
+        scroll-margin-top: 1rem;
       }
 
       .pair {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.75rem 1rem;
+        gap: 0 1rem;
       }
 
       .field {
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .field:last-child {
+        margin-bottom: 0;
+      }
+
+      .pair .field {
+        margin-bottom: 0.9rem;
+      }
+
+      /* Cards in a bento row share its height: the consent tile settles at
+         the foot of the contact card and the notes box stretches. */
+      #card-contact,
+      #fields-contact,
+      #card-notes,
+      #fields-notes,
+      #fields-notes .field {
+        display: flex;
+        flex-direction: column;
+      }
+
+      #fields-contact {
+        flex: 1;
+      }
+
+      #fields-contact > .field:last-child {
+        margin-top: auto;
+      }
+
+      #fields-notes,
+      #fields-notes .field,
+      #fields-notes textarea {
+        flex: 1;
       }
 
       label,
       legend {
         display: block;
-        font-size: 0.95rem;
-        margin-bottom: 0.3rem;
+        font-size: 0.92rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
       }
 
       input[type="text"],
@@ -145,99 +635,211 @@
       select,
       textarea {
         width: 100%;
-        border: 1px solid #cfc5b4;
-        border-radius: 8px;
-        background: #fff;
-        padding: 0.5rem 0.6rem;
+        min-height: 2.75rem;
+        border: 1px solid var(--field-line);
+        border-radius: var(--lg-radius-field);
+        background-color: var(--field);
+        padding: 0.55rem 0.8rem;
+        box-shadow: inset 0 1px 2px var(--glass-lowlight);
+      }
+
+      select {
+        -webkit-appearance: none;
+        appearance: none;
+        padding-right: 2.4rem;
+        /* Chevron drawn with gradients so the page stays free of URLs. */
+        background-image:
+          linear-gradient(45deg, transparent 50%, currentColor 50%),
+          linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-repeat: no-repeat;
+        background-position:
+          right 1.2rem center,
+          right 0.85rem center;
+        background-size: 0.36rem 0.36rem;
       }
 
       textarea {
-        min-height: 5.5rem;
+        min-height: 6.5rem;
         resize: vertical;
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        flex: none;
+        width: 1.3rem;
+        height: 1.3rem;
+        margin: 0;
+        accent-color: var(--accent);
       }
 
       fieldset {
         border: 0;
-        margin: 0 0 0.85rem;
+        min-width: 0;
+        margin: 0;
         padding: 0;
       }
 
+      legend {
+        padding: 0;
+      }
+
+      /* Yes / no answers as pill choices */
       .choices {
         display: flex;
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
 
       .choices label {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.5rem;
+        min-height: 2.75rem;
         margin: 0;
+        padding: 0.35rem 1.1rem 0.35rem 0.8rem;
+        border: 1px solid var(--field-line);
+        border-radius: var(--lg-radius-pill);
+        background: var(--field);
+        cursor: pointer;
+      }
+
+      .choices label:has(input:checked) {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+
+      .choices label:has(input:focus-visible) {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
       }
 
       .check {
         display: flex;
-        gap: 0.6rem;
+        gap: 0.7rem;
         align-items: flex-start;
+        min-height: 2.75rem;
+        margin: 0;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: var(--lg-radius-tile);
+        background: var(--code);
+        font-weight: 400;
+        cursor: pointer;
       }
 
       .check input {
-        margin-top: 0.25rem;
+        margin-top: 0.1rem;
       }
 
       .hint,
       .field-error {
-        margin: 0.3rem 0 0;
+        margin: 0.35rem 0 0;
         font-size: 0.88rem;
       }
 
       .hint {
-        color: var(--muted);
+        color: var(--lg-text-muted);
       }
 
       .field-error {
         color: var(--danger);
+        font-weight: 600;
       }
 
       .field.has-error input,
       .field.has-error select,
       .field.has-error textarea {
         border-color: var(--danger);
+        box-shadow: 0 0 0 1px var(--danger);
+      }
+
+      #checklist {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 1.25rem;
+        margin-top: 1rem;
+      }
+
+      #checklist .field {
+        margin: 0;
+      }
+
+      .review-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .review-card .card-head {
+        flex: 1 1 16rem;
+        margin: 0;
       }
 
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.6rem;
-        margin-top: 0.4rem;
       }
 
-      .primary {
-        background: var(--accent);
-        color: var(--accent-ink);
+      .actions button {
+        min-height: 3rem;
+        padding-inline: 1.4rem;
       }
 
-      .secondary {
-        border-color: var(--line);
-        background: transparent;
+      .result-summary {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
       }
 
-      #checklist-section {
-        border-top: 1px solid var(--line);
-        margin-top: 0.4rem;
-        padding-top: 0.8rem;
+      #result-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--lg-gap);
+        margin-top: 1.1rem;
+      }
+
+      #result-details > .lg-span-2 {
+        grid-column: 1 / -1;
+      }
+
+      .lg-tile h3 {
+        margin-bottom: 0.4rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--lg-text-muted);
+      }
+
+      #dedupe-key {
+        margin: 0;
+        font:
+          600 0.95rem/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        word-break: break-all;
       }
 
       pre {
         white-space: pre-wrap;
         word-break: break-word;
-        background: #f7f3ea;
-        border-radius: 8px;
-        padding: 0.75rem;
-        margin: 0.3rem 0 0.9rem;
+        margin: 0;
+        font:
+          0.86rem/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
       }
 
       #error-list {
-        margin: 0.4rem 0 0.8rem;
+        margin: 0.8rem 0 0;
         padding-left: 1.2rem;
         color: var(--danger);
       }
@@ -247,27 +849,150 @@
       }
 
       footer {
-        padding-bottom: 2rem;
+        padding: 0.5rem 0 2.5rem;
+        font-size: 0.9rem;
+      }
+
+      footer p {
+        max-width: 48rem;
+      }
+
+      @media (max-width: 900px) {
+        .lg-bento > .lg-span-2 {
+          grid-column: 1 / -1;
+        }
+
+        /* The side dock would cover the form, so it becomes a bottom pill. */
+        .lg-dock {
+          top: auto;
+          right: auto;
+          left: 50%;
+          bottom: max(12px, env(safe-area-inset-bottom));
+          transform: translateX(-50%);
+          flex-direction: row;
+        }
+
+        body {
+          padding-bottom: 6rem;
+        }
       }
 
       @media (max-width: 640px) {
-        .pair {
+        .pair,
+        #checklist,
+        #result-details {
           grid-template-columns: 1fr;
         }
 
-        h1 {
-          font-size: 1.7rem;
+        .lg-card {
+          padding: 1.1rem;
+        }
+
+        .toolbar {
+          width: 100%;
+        }
+
+        .actions {
+          width: 100%;
+        }
+
+        .actions button {
+          flex: 1 1 12rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+
+        button:hover,
+        button:active,
+        .lg-btn-round:hover,
+        .lg-btn-round:active {
+          transform: none;
+        }
+      }
+
+      @media (forced-colors: active) {
+        body::before {
+          display: none;
+        }
+
+        .lg-card,
+        .lg-dock,
+        .toolbar {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          background: Canvas;
+          border-color: CanvasText;
+          box-shadow: none;
+        }
+
+        button,
+        .lg-btn-round {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          background: ButtonFace;
+          color: ButtonText;
+          border-color: ButtonText;
+          box-shadow: none;
+        }
+
+        button[aria-pressed="true"],
+        .primary,
+        .lg-dock [aria-current] {
+          background: Highlight;
+          color: HighlightText;
+          border-color: Highlight;
+          forced-color-adjust: none;
         }
       }
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-contact" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+      </symbol>
+      <symbol id="i-coverage" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5.5c0 4.3 2.9 8 7 9.5 4.1-1.5 7-5.2 7-9.5V6z" />
+        <path d="m9 12 2.2 2.2L15.2 10" />
+      </symbol>
+      <symbol id="i-notes" viewBox="0 0 24 24">
+        <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v8A2.5 2.5 0 0 1 16.5 16H11l-4 4v-4.2A2.5 2.5 0 0 1 5 13.5z" />
+        <path d="M9 8h6M9 11.5h4" />
+      </symbol>
+      <symbol id="i-checklist" viewBox="0 0 24 24">
+        <rect x="5" y="4" width="14" height="17" rx="3" />
+        <path d="M9 4.5V3.8A.8.8 0 0 1 9.8 3h4.4a.8.8 0 0 1 .8.8v.7M9 10.5h6M9 14h6M9 17.5h3.5" />
+      </symbol>
+      <symbol id="i-review" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.3 12.3 2.6 2.6 4.8-5.3" />
+      </symbol>
+    </svg>
+
     <header>
-      <p class="brand">insurance-intake-kit</p>
-      <h1 id="title">Lead intake</h1>
-      <p class="lede" id="subtitle">
-        A sample form for a small agency. Nothing you type is sent anywhere.
-      </p>
+      <div>
+        <p class="brand">insurance-intake-kit</p>
+        <h1 class="lg-title" id="title">Lead intake</h1>
+        <p class="lede" id="subtitle">
+          A sample form for a small agency. Nothing you type is sent anywhere.
+        </p>
+      </div>
       <div class="toolbar" role="group" aria-labelledby="lang-label">
         <span id="lang-label">Form language</span>
         <button type="button" id="lang-en" data-lang="en" aria-pressed="true">English</button>
@@ -275,38 +1000,114 @@
       </div>
     </header>
 
+    <nav class="lg-dock" id="dock" aria-label="Sections" hidden>
+      <a class="lg-btn-round" id="dock-contact" href="#card-contact" aria-label="Contact" title="Contact">
+        <svg class="icon" aria-hidden="true"><use href="#i-contact" /></svg>
+      </a>
+      <a class="lg-btn-round" id="dock-coverage" href="#card-coverage" aria-label="Coverage" title="Coverage">
+        <svg class="icon" aria-hidden="true"><use href="#i-coverage" /></svg>
+      </a>
+      <a class="lg-btn-round" id="dock-checklist" href="#checklist-section" aria-label="Quoting checklist" title="Quoting checklist">
+        <svg class="icon" aria-hidden="true"><use href="#i-checklist" /></svg>
+      </a>
+      <a class="lg-btn-round" id="dock-review" href="#card-review" aria-label="Review" title="Review">
+        <svg class="icon" aria-hidden="true"><use href="#i-review" /></svg>
+      </a>
+    </nav>
+
     <main>
-      <p id="missing">
+      <p id="missing" class="lg-card">
         This demo needs a local build. From the repository root run npm install and npm run build,
         then reload. Este ejemplo necesita una compilación local. En la raíz del repositorio
         ejecute npm install y npm run build, y vuelva a cargar la página.
       </p>
 
-      <form id="lead-form" hidden novalidate>
-        <div id="fields"></div>
-        <section id="checklist-section">
-          <h2 id="checklist-title">Quoting checklist</h2>
-          <p class="help" id="checklist-help"></p>
+      <form id="lead-form" class="lg-bento" hidden novalidate>
+        <section class="lg-card lg-span-2 lg-row-2" id="card-contact" aria-labelledby="contact-title">
+          <div class="card-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-contact" /></svg></span>
+            <div>
+              <h2 class="lg-card-title" id="contact-title">Contact</h2>
+              <p class="lg-card-sub" id="contact-sub"></p>
+            </div>
+          </div>
+          <div id="fields-contact"></div>
+        </section>
+
+        <section class="lg-card lg-span-2" id="card-coverage" aria-labelledby="coverage-title">
+          <div class="card-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-coverage" /></svg></span>
+            <div>
+              <h2 class="lg-card-title" id="coverage-title">Coverage</h2>
+              <p class="lg-card-sub" id="coverage-sub"></p>
+            </div>
+          </div>
+          <div id="fields-coverage"></div>
+        </section>
+
+        <section class="lg-card lg-span-2" id="card-notes" aria-labelledby="notes-title">
+          <div class="card-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-notes" /></svg></span>
+            <div>
+              <h2 class="lg-card-title" id="notes-title">Notes</h2>
+              <p class="lg-card-sub" id="notes-sub"></p>
+            </div>
+          </div>
+          <div id="fields-notes"></div>
+        </section>
+
+        <section class="lg-card" id="checklist-section" aria-labelledby="checklist-title">
+          <div class="card-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-checklist" /></svg></span>
+            <div>
+              <h2 class="lg-card-title" id="checklist-title">Quoting checklist</h2>
+              <p class="lg-card-sub" id="checklist-help"></p>
+            </div>
+          </div>
           <p class="help" id="checklist-empty"></p>
           <div id="checklist"></div>
         </section>
-        <div class="actions">
-          <button type="button" class="secondary" id="fill-sample">Fill with sample data</button>
-          <button type="submit" class="primary" id="review">Review lead</button>
-        </div>
+
+        <section class="lg-card review-card" id="card-review" aria-labelledby="review-title">
+          <div class="card-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-review" /></svg></span>
+            <div>
+              <h2 class="lg-card-title" id="review-title">Review</h2>
+              <p class="lg-card-sub" id="review-sub"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" id="fill-sample">Fill with sample data</button>
+            <button type="submit" class="primary" id="review">Review lead</button>
+          </div>
+        </section>
       </form>
 
-      <section id="result" hidden aria-live="polite">
-        <h2 id="result-title">Result</h2>
-        <p id="result-summary"></p>
+      <section id="result" class="lg-card" hidden aria-live="polite">
+        <div class="card-head">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-review" /></svg></span>
+          <div>
+            <h2 class="lg-card-title" id="result-title">Result</h2>
+          </div>
+        </div>
+        <p class="result-summary">
+          <span class="lg-dot" aria-hidden="true"></span>
+          <span id="result-summary"></span>
+        </p>
         <ul id="error-list"></ul>
         <div id="result-details" hidden>
-          <h3 id="dedupe-title">Dedupe key</h3>
-          <p id="dedupe-key"></p>
-          <h3 id="normalized-title">Normalized lead</h3>
-          <pre id="normalized"></pre>
-          <h3 id="answers-title">Checklist answers</h3>
-          <pre id="answers"></pre>
+          <div class="lg-tile lg-span-2">
+            <h3 id="dedupe-title">Dedupe key</h3>
+            <p id="dedupe-key"></p>
+          </div>
+          <div class="lg-tile">
+            <h3 id="normalized-title">Normalized lead</h3>
+            <pre id="normalized"></pre>
+          </div>
+          <div class="lg-tile">
+            <h3 id="answers-title">Checklist answers</h3>
+            <pre id="answers"></pre>
+          </div>
         </div>
       </section>
     </main>
@@ -325,6 +1126,7 @@
 
         missing.hidden = true;
         form.hidden = false;
+        document.getElementById("dock").hidden = false;
 
         var chrome = {
           en: {
@@ -349,6 +1151,15 @@
             disclaimer:
               "Sample only. The consent line is a starting point for a TCPA record. It is not a compliance guarantee. Checklists are common quoting questions, not a carrier form.",
             pageTitle: "Lead intake demo",
+            contact: "Contact",
+            contactSub: "How to reach the lead, with permission to contact",
+            coverage: "Coverage",
+            coverageSub: "Line of business, language and source",
+            notesCard: "Notes",
+            notesSub: "Anything else worth knowing before the quote",
+            reviewCard: "Review",
+            reviewSub: "Validate and normalize the lead",
+            sections: "Sections",
           },
           es: {
             title: "Recepción de prospectos",
@@ -373,6 +1184,15 @@
             disclaimer:
               "Solo es un ejemplo. La frase de consentimiento es un punto de partida para el registro de TCPA. No es una garantía de cumplimiento. Las listas son preguntas comunes para cotizar, no el formulario de una aseguradora.",
             pageTitle: "Ejemplo de recepción de prospectos",
+            contact: "Contacto",
+            contactSub: "Cómo comunicarse con el prospecto, con su permiso",
+            coverage: "Cobertura",
+            coverageSub: "Tipo de seguro, idioma y origen",
+            notesCard: "Notas",
+            notesSub: "Algo más que convenga saber antes de cotizar",
+            reviewCard: "Revisión",
+            reviewSub: "Validar y normalizar el prospecto",
+            sections: "Secciones",
           },
         };
 
@@ -423,7 +1243,9 @@
 
         var lang = "en";
         var preferenceTouched = false;
-        var fieldsHost = document.getElementById("fields");
+        var contactHost = document.getElementById("fields-contact");
+        var coverageHost = document.getElementById("fields-coverage");
+        var notesHost = document.getElementById("fields-notes");
         var checklistHost = document.getElementById("checklist");
         var result = document.getElementById("result");
         var errorList = document.getElementById("error-list");
@@ -492,16 +1314,18 @@
           makeField("contact.firstName", firstName),
           makeField("contact.lastName", lastName),
         );
-        fieldsHost.append(
+        contactHost.append(
           pair,
           makeField("contact.email", email),
           makeField("contact.phone", phone),
           makeField("contact.zip", zip),
+        );
+        coverageHost.append(
           makeField("lineOfBusiness", lineOfBusiness),
           makeField("language", language),
           makeField("source", source),
-          makeField("notes", notes),
         );
+        notesHost.append(makeField("notes", notes));
 
         var consentWrap = document.createElement("div");
         consentWrap.className = "field";
@@ -517,7 +1341,7 @@
         consentError.hidden = true;
         tcpa.setAttribute("aria-describedby", "tcpa-error");
         consentWrap.append(consentLabel, consentError);
-        fieldsHost.append(consentWrap);
+        contactHost.append(consentWrap);
 
         function fillSelect(select, values, labelFor) {
           var current = select.value;
@@ -655,6 +1479,25 @@
           text("normalized-title", copy.normalized);
           text("answers-title", copy.answers);
           text("disclaimer", copy.disclaimer);
+          text("contact-title", copy.contact);
+          text("contact-sub", copy.contactSub);
+          text("coverage-title", copy.coverage);
+          text("coverage-sub", copy.coverageSub);
+          text("notes-title", copy.notesCard);
+          text("notes-sub", copy.notesSub);
+          text("review-title", copy.reviewCard);
+          text("review-sub", copy.reviewSub);
+          document.getElementById("dock").setAttribute("aria-label", copy.sections);
+          [
+            ["dock-contact", copy.contact],
+            ["dock-coverage", copy.coverage],
+            ["dock-checklist", copy.checklist],
+            ["dock-review", copy.reviewCard],
+          ].forEach(function (entry) {
+            var link = document.getElementById(entry[0]);
+            link.setAttribute("aria-label", entry[1]);
+            link.title = entry[1];
+          });
           document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
           document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
 
@@ -785,6 +1628,7 @@
           else if (validation.ok) summary.textContent = copy.checklistGaps;
           else summary.textContent = copy.problems;
 
+          result.dataset.state = !validation.ok ? "errors" : gaps.length ? "gaps" : "ok";
           document.getElementById("result-details").hidden = !validation.ok;
           document.getElementById("dedupe-key").textContent = validation.ok ? validation.dedupeKey : "";
           document.getElementById("normalized").textContent = validation.ok
@@ -833,6 +1677,37 @@
 
         refreshCopy();
         renderChecklist("", {});
+
+        // Presentation only: mark the dock button for the section in view.
+        if ("IntersectionObserver" in window) {
+          var dockLinks = document.querySelectorAll("#dock a");
+          var inView = {};
+          var spy = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                inView[entry.target.id] = entry.isIntersecting;
+              });
+              var current = "";
+              dockLinks.forEach(function (link) {
+                var id = link.getAttribute("href").slice(1);
+                if (!current && inView[id]) current = id;
+              });
+              if (!current) return;
+              dockLinks.forEach(function (link) {
+                if (link.getAttribute("href") === "#" + current) {
+                  link.setAttribute("aria-current", "location");
+                } else {
+                  link.removeAttribute("aria-current");
+                }
+              });
+            },
+            { rootMargin: "-30% 0px -60% 0px" },
+          );
+          dockLinks.forEach(function (link) {
+            var target = document.querySelector(link.getAttribute("href"));
+            if (target) spy.observe(target);
+          });
+        }
       })();
     </script>
   </body>
