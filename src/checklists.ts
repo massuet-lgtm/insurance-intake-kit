@@ -97,12 +97,12 @@ export const checklists = {
       input: "select",
       prompt: {
         en: "How is the vehicle owned?",
-        es: "¿Cómo se tiene el vehículo?",
+        es: "¿El vehículo es propio, financiado o arrendado?",
       },
       options: [
         { value: "own", label: { en: "Owned", es: "En propiedad" } },
         { value: "finance", label: { en: "Financed", es: "Financiado" } },
-        { value: "lease", label: { en: "Leased", es: "En leasing" } },
+        { value: "lease", label: { en: "Leased", es: "Arrendado" } },
       ],
     },
     {
@@ -368,7 +368,7 @@ export const checklists = {
       input: "yes-no",
       prompt: {
         en: "Does anyone to be covered use tobacco?",
-        es: "¿Alguna persona a cubrir usa tabaco?",
+        es: "¿Alguna de las personas a cubrir usa tabaco?",
       },
     },
     {
@@ -377,7 +377,7 @@ export const checklists = {
       input: "yes-no",
       prompt: {
         en: "Does anyone to be covered have health coverage now?",
-        es: "¿Alguna persona a cubrir tiene seguro de salud ahora?",
+        es: "¿Alguna de las personas a cubrir tiene seguro de salud ahora?",
       },
     },
     {
@@ -386,7 +386,7 @@ export const checklists = {
       input: "select",
       prompt: {
         en: "Is this open enrollment, a special enrollment, or not sure?",
-        es: "¿Es inscripción abierta, inscripción especial, o no está seguro?",
+        es: "¿Es inscripción abierta, inscripción especial, o no lo sabe?",
       },
       hint: {
         en: "Special enrollment usually needs a qualifying life event. Confirm that before quoting.",
@@ -395,7 +395,7 @@ export const checklists = {
       options: [
         { value: "open", label: { en: "Open enrollment", es: "Inscripción abierta" } },
         { value: "special", label: { en: "Special enrollment", es: "Inscripción especial" } },
-        { value: "unsure", label: { en: "Not sure", es: "No está seguro" } },
+        { value: "unsure", label: { en: "Not sure", es: "No lo sé" } },
       ],
     },
     {

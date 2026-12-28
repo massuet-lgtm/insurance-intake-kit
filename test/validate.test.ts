@@ -85,7 +85,7 @@ describe("validateLead", () => {
     });
     expect(byPath["contact.lastName"]).toMatchObject({
       code: "tooLong",
-      message: "El texto es demasiado largo.",
+      message: "Este campo es demasiado largo.",
     });
     expect(byPath["contact.email"]?.code).toBe("email");
     expect(byPath["contact.phone"]?.code).toBe("phone");
@@ -124,6 +124,126 @@ describe("validateLead", () => {
     if (result.ok) return;
     expect(result.errors[0]?.message).toBe(
       "Contact consent is required before this lead can be saved.",
+    );
+  });
+
+  it("keeps optional TCPA timestamp and consent text", () => {
+    const result = validateLead({
+      ...validInput,
+      consent: {
+        tcpa: true,
+        recordedAt: "2026-12-23T21:00:00.000Z",
+        text: "  I agree to be contacted.  ",
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lead.consent).toEqual({
+      tcpa: true,
+      recordedAt: "2026-12-23T21:00:00.000Z",
+      text: "I agree to be contacted.",
+    });
+  });
+
+  it("rejects an invalid consent timestamp and a non-true TCPA flag", () => {
+    const badTime = validateLead({
+      ...validInput,
+      consent: { tcpa: true, recordedAt: "yesterday" },
+    });
+    expect(badTime.ok).toBe(false);
+    if (badTime.ok) return;
+    expect(badTime.errors[0]).toMatchObject({ path: "consent.recordedAt", code: "invalid" });
+
+    for (const tcpa of [false, "true", 1, null]) {
+      const result = validateLead({ ...validInput, consent: { tcpa } });
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.errors.some((error) => error.code === "tcpa")).toBe(true);
+    }
+  });
+
+  it("folds enum case and surrounding space", () => {
+    const result = validateLead({
+      ...validInput,
+      lineOfBusiness: " Auto ",
+      language: "ES",
+      source: "Referral",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lead.lineOfBusiness).toBe("auto");
+    expect(result.lead.language).toBe("es");
+    expect(result.lead.source).toBe("referral");
+  });
+
+  it("accepts Puerto Rico phones and ZIP codes with a leading zero", () => {
+    const result = validateLead({
+      ...validInput,
+      contact: { ...validInput.contact, phone: "(787) 555-0134", zip: "00901" },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lead.contact.phone).toBe("+17875550134");
+    expect(result.lead.contact.zip).toBe("00901");
+  });
+
+  it("rejects names with control characters, markup, or no letters", () => {
+    for (const firstName of ["María\u0000", "María\u200B", "<script>", "---", "123", "'''"]) {
+      const result = validateLead({
+        ...validInput,
+        contact: { ...validInput.contact, firstName },
+      });
+      expect(result.ok, firstName).toBe(false);
+      if (result.ok) return;
+      expect(result.errors[0]?.path).toBe("contact.firstName");
+    }
+  });
+
+  it("rejects notes with a null byte and oversized notes", () => {
+    const poisoned = validateLead({ ...validInput, notes: "hello\u0000world" });
+    expect(poisoned.ok).toBe(false);
+    if (poisoned.ok) return;
+    expect(poisoned.errors[0]).toMatchObject({ path: "notes", code: "invalid" });
+
+    const oversized = validateLead({ ...validInput, notes: "n".repeat(2001) });
+    expect(oversized.ok).toBe(false);
+    if (oversized.ok) return;
+    expect(oversized.errors[0]).toMatchObject({ path: "notes", code: "tooLong" });
+  });
+
+  it("strips unknown keys, including prototype-shaped payloads", () => {
+    const input = JSON.parse(
+      '{"contact":{"firstName":"Ana","lastName":"Cruz","email":"maria@example.com","phone":"3055550134","zip":"33101","__proto__":{"polluted":true}},"lineOfBusiness":"auto","consent":{"tcpa":true},"language":"en","source":"website","__proto__":{"polluted":true}}',
+    ) as unknown;
+    const result = validateLead(input);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lead).not.toHaveProperty("polluted");
+    expect(Object.prototype).not.toHaveProperty("polluted");
+  });
+
+  it("reports empty contact fields as required in both languages", () => {
+    const empty = {
+      ...validInput,
+      contact: { firstName: "", lastName: " ", email: "", phone: "", zip: "" },
+    };
+    const english = validateLead(empty, "en");
+    const spanish = validateLead(empty, "es");
+    expect(english.ok).toBe(false);
+    expect(spanish.ok).toBe(false);
+    if (english.ok || spanish.ok) return;
+    expect(english.errors.every((error) => error.code === "required")).toBe(true);
+    expect(spanish.errors.map((error) => error.message)).toEqual(
+      english.errors.map(() => "Este campo es obligatorio."),
+    );
+  });
+
+  it("uses Spanish messages when the language argument is ES", () => {
+    const result = validateLead({ ...validInput, consent: { tcpa: false } }, "ES" as "es");
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]?.message).toBe(
+      "Se necesita el consentimiento de contacto antes de guardar este prospecto.",
     );
   });
 });

@@ -15,6 +15,10 @@ describe("normalizeUsPhone", () => {
     expect(normalizeUsPhone("1-305-555-0134")).toBe("+13055550134");
     expect(normalizeUsPhone("+1 305 555 0134")).toBe("+13055550134");
     expect(normalizeUsPhone("  +13055550134  ")).toBe("+13055550134");
+    expect(normalizeUsPhone("305/555/0134")).toBe("+13055550134");
+    expect(normalizeUsPhone("787-555-0134")).toBe("+17875550134");
+    expect(normalizeUsPhone("9395550134")).toBe("+19395550134");
+    expect(normalizeUsPhone("3405550134")).toBe("+13405550134");
   });
 
   it("rejects numbers that are not a 10-digit US number", () => {
@@ -27,6 +31,11 @@ describe("normalizeUsPhone", () => {
     expect(normalizeUsPhone("305-555-0134 ext 9")).toBeNull();
     expect(normalizeUsPhone("9115550134")).toBeNull();
     expect(normalizeUsPhone("2115550134")).toBeNull();
+    expect(normalizeUsPhone("3052110134")).toBeNull();
+    expect(normalizeUsPhone("3059110134")).toBeNull();
+    expect(normalizeUsPhone("3055550134#")).toBeNull();
+    expect(normalizeUsPhone("3055550134;123")).toBeNull();
+    expect(normalizeUsPhone("1".repeat(40))).toBeNull();
   });
 });
 
@@ -41,6 +50,15 @@ describe("normalizeEmail", () => {
     expect(normalizeEmail("a@b.c")).toBeNull();
     expect(normalizeEmail("maria@example.com|auto")).toBeNull();
     expect(normalizeEmail(`${"a".repeat(250)}@example.com`)).toBeNull();
+    expect(normalizeEmail("maria@example.com.")).toBeNull();
+    expect(normalizeEmail("maría@example.com")).toBeNull();
+    expect(normalizeEmail("maria@example.com\u0000")).toBeNull();
+    expect(normalizeEmail("not an email")).toBeNull();
+  });
+
+  it("accepts plus-tags and subdomains", () => {
+    expect(normalizeEmail("Maria+Quote@Example.COM")).toBe("maria+quote@example.com");
+    expect(normalizeEmail("maria@mail.example.com")).toBe("maria@mail.example.com");
   });
 });
 
@@ -50,6 +68,10 @@ describe("normalizeUsZip", () => {
     expect(normalizeUsZip(" 33101 ")).toBe("33101");
     expect(normalizeUsZip("33101-1234")).toBe("33101-1234");
     expect(normalizeUsZip("331011234")).toBe("33101-1234");
+    expect(normalizeUsZip("02108")).toBe("02108");
+    expect(normalizeUsZip("00601")).toBe("00601");
+    expect(normalizeUsZip("33101–1234")).toBe("33101-1234");
+    expect(normalizeUsZip("33101 1234")).toBe("33101-1234");
   });
 
   it("rejects incomplete or non-numeric ZIP codes", () => {
@@ -57,6 +79,8 @@ describe("normalizeUsZip", () => {
     expect(normalizeUsZip("33101-123")).toBeNull();
     expect(normalizeUsZip("ABCDE")).toBeNull();
     expect(normalizeUsZip("")).toBeNull();
+    expect(normalizeUsZip("33101-")).toBeNull();
+    expect(normalizeUsZip("3310112345")).toBeNull();
   });
 });
 
@@ -70,6 +94,15 @@ describe("normalizePersonName", () => {
     expect(normalizePersonName("o'brien")).toBe("O'Brien");
     expect(normalizePersonName("mary-jane")).toBe("Mary-Jane");
     expect(normalizePersonName("ñoño")).toBe("Ñoño");
+    expect(normalizePersonName("李")).toBe("李");
+    expect(normalizePersonName("محمد")).toBe("محمد");
+    expect(normalizePersonName("o\u2019brien")).toBe("O'Brien");
+    expect(normalizePersonName("María\u00A0Cruz")).toBe("María Cruz");
+  });
+
+  it("strips control and zero-width characters", () => {
+    expect(normalizePersonName("María\u0000")).toBe("María");
+    expect(normalizePersonName("María\u200BCruz")).toBe("Maríacruz");
   });
 
   it("title-cases a particle when it is the whole name", () => {
