@@ -1,12 +1,12 @@
 ---
-description: pstack per-role model choices (overrides skill defaults). Enrique Massuet rule - Grok only, never Opus/Claude/Gemini or other paid top-up models.
+description: pstack per-role model choices (overrides skill defaults). All roles run on the parent model.
 alwaysApply: true
 ---
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.
 # `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `generalPurpose`). Alias entries in a panel list still count toward its fan-out.
-# OWNER RULE: every role runs on the parent model (Grok 4.7). Never use claude-*, opus, fable, sonnet, haiku, or gemini-* models; they draw paid top-up credits.
+# All roles run on the parent model.
 # defaults: 3
-# budget: large (xhigh)
+# All roles run on the parent model.
 feature, refactoring: inherit-parent
 bug-fix: inherit-parent
 perf-issue: inherit-parent
